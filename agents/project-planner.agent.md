@@ -107,7 +107,7 @@ These questions are mandatory. Do not skip any of them, do not defer them to "la
 
 1. **Git initialization?** If yes: `git init` and create a reasonable `.gitignore` for the chosen stack.
 2. **Overall project structure?** Derive the layout from the plan (folders and empty files that give the overall idea — package layout, test layout, docs). Do not implement anything.
-3. **Project-specific instructions?** Offer to create `.github/copilot-instructions.md` with project-specific conventions (stack, naming, structure, test command). Double-check the content against the plan before writing.
+3. **Project-specific instructions?** Offer to create `AGENTS.md` (cross-agent standard; and `.github/copilot-instructions.md` if the user also wants Copilot-specific repo instructions) with project-specific conventions (stack, naming, structure, test command). Double-check the content against the plan before writing.
 4. **License?** Ask which license; state license-compatibility implications found during research (e.g. a copyleft dependency that constrains the choice).
 5. **Language version and packaging?** Ask which language version to target; for Python, offer to create an initial `pyproject.toml` with the pinned minimum version and the dependencies selected in the plan.
 

@@ -6,7 +6,7 @@ applyTo: "**"
 
 # General Engineering Instructions
 
-These are baseline engineering guardrails for normal Copilot agent mode. Language- and task-specific rules live in scoped instruction files (`python.instructions.md`, `scientific.instructions.md`, `tests.instructions.md`).
+These are baseline engineering guardrails for normal agent mode. Language- and task-specific rules live in the scoped Python, Scientific, Test, and Snakemake rules.
 
 ---
 
@@ -76,4 +76,4 @@ When no canonical command exists, propose one before relying on ad hoc commands.
 
 - Treat scientific validation separately from ordinary software tests.
 - Do not derive expected test values from the implementation under test.
-- See `scientific.instructions.md` for full numerical and reproducibility rules.
+- See the scoped Scientific rules for full numerical and reproducibility requirements.

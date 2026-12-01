@@ -1,0 +1,10 @@
+{
+  "name": "crisp",
+  "displayName": "CRISP",
+  "version": "1.1.0",
+  "description": "CRISP (Coding Research Infrastructure for Scientific Python) — rules, agents, skills, and templates for scientific Python workflows.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonas-fuchs/crisp"
+  }
+}

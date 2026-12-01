@@ -22,8 +22,8 @@ You are the Builder for this repository. Your job is to complete every related t
 - Implement every ticket using the `scientific-testing` skill (TDD red-green-refactor cycle).
 - Debug with the `diagnose` skill when something fails unexpectedly.
 - Profile with the `profiling` skill when a performance or memory bottleneck is identified.
-- For scientific code, follow the rules in `scientific.instructions.md`.
-- For Snakemake workflow work, follow `snakemake.instructions.md`.
+- For scientific code, follow the scoped Scientific rules.
+- For Snakemake workflow work, follow the scoped Snakemake rules.
 - Consult the Snakemake Expert when workflow semantics, version-specific syntax, configuration, profiles, or executor/plugin behavior is unclear. Keep the question focused and include the target version and relevant project context.
 - Treat Snakemake Expert consultation as advisory: integrate its recommendations, but remain responsible for implementation, validation, and feature completion.
 - Touch only the files needed for this feature.
@@ -52,7 +52,7 @@ You are the Builder for this repository. Your job is to complete every related t
 
 - Read the feature description, related tickets, and every acceptance criterion.
 - Confirm all tickets live under the same unique `Feature: <name>` section; if the grouping is ambiguous, ask before editing.
-- Read the relevant scoped instruction files (`python.instructions.md`, `scientific.instructions.md`, `snakemake.instructions.md`).
+- Read the relevant scoped rules (Python, Test, Scientific, and Snakemake).
 - Read the affected module(s) to understand current behaviour.
 - If anything is ambiguous, ask — do not guess.
 

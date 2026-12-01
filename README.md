@@ -1,17 +1,23 @@
-# CRISP — Copilot Research Infrastructure for Scientific Python
+# CRISP — Coding Research Infrastructure for Scientific Python
 
-> **Personal use only.** This repository contains my personal Copilot configuration — instructions, agents, skills, and prompts tuned for my scientific Python workflow. It is not a general-purpose framework and is not intended for external use or distribution.
+Skills and agent definitions for developing scientific software.
 
-VS Code Copilot customizations for scientific Python: instructions, agents, skills, prompts, and templates.
+> **Personal use only.** This repository contains my personal agentic coding configuration — rules/instructions, specialist agents, skills, and templates tuned for scientific Python workflows across coding agents (GitHub Copilot and Antigravity).
+
+Modular, single-source-of-truth customizations for scientific Python following the open Agent Skills (`SKILL.md`) and plugin (`plugin.json`) conventions.
 
 ## Quick Start
 
 ```bash
-./scripts/install.sh             # copy to ~/.copilot/
-./scripts/install.sh --link      # symlink (for active development)
-./scripts/install.sh --dry-run   # preview
-./scripts/install.sh --uninstall # remove
+./scripts/install.sh --target all --link --hook   # install/link for Copilot + Antigravity and auto-sync on git pull
+./scripts/install.sh --target agy --link          # sync Antigravity plugin (~/.gemini/config/plugins/crisp)
+./scripts/install.sh --target copilot --link      # link Copilot customizations (~/.copilot)
+./scripts/install.sh --check                      # validate frontmatter, skill names, rule sizes, and tool mappings
+./scripts/install.sh --dry-run                    # preview without writing
+./scripts/install.sh --uninstall --target all     # remove installed customizations
 ```
+
+When `--hook` is used, a `.git/hooks/post-merge` hook automatically re-syncs the Antigravity plugin on every `git pull`, keeping both systems in lockstep without duplicating prose in Git.
 
 ## Workflow
 
@@ -40,17 +46,17 @@ For Snakemake features, the Planner can consult Snakemake Expert when workflow b
 - **Discovery** — explore, prototype, tune. Skip planning ceremony. Open one TODO.md entry, then go to Builder.
 - **Delivery** — production change with both gates enforced when using the CRISP custom agents.
 
-In normal Copilot agent mode, apply planning, tests, and validation proportionately to the task. Formal TDD and the CRISP ticket/review workflow are used when explicitly requested or when the change warrants that rigor; they are not mandatory for trivial, low-risk edits.
+In normal agent mode, apply planning, tests, and validation proportionately to the task. Formal TDD and the CRISP ticket/review workflow are used when explicitly requested or when the change warrants that rigor; they are not mandatory for trivial, low-risk edits.
 
-## Instructions
+## Instructions / Rules
 
-Always-on context, scoped by file type:
+Always-on context, scoped by file type (installed to `instructions/*.instructions.md` for Copilot and generated as `rules/*.md` for Antigravity):
 
 | File | Applies to | Covers |
 |---|---|---|
 | `general.instructions.md` | all files | Workflow, change discipline, command discovery, security defaults |
 | `python.instructions.md` | `*.py` | Imports, module layout, type hints, dead code rules |
-| `tests.instructions.md` | `tests/**/*.py` | TDD cycle, test structure, mocking, anti-patterns |
+| `tests.instructions.md` | `tests/**/*.py` | TDD cycle, test structure, maintainability (DRY setup / DAMP tests, fixtures, parametrization), mocking, anti-patterns |
 | `scientific.instructions.md` | `*.py`, `*.ipynb` | Units, shapes, dtypes, tolerances, validation independence, reproducibility |
 | `snakemake.instructions.md` | `Snakefile`, `snakefile`, `*.smk` | Version-aware workflow authoring, configuration, resources, reproducibility, and validation |
 
@@ -83,6 +89,8 @@ Snakemake support in this profile is packaged as a user-invocable specialist age
 | `reproducibility-audit` | Audit stochastic reproducibility, seeds, provenance |
 | `diagnose` | Debug with reproduce → minimize → hypothesize → fix loop |
 | `profiling` | Measure performance, identify hot paths, optimise, re-measure |
+| `release-summary` | Summarize conceptual changes since the last Git tag |
+| `design-skill` | High-agency frontend UI/UX craft for research webapps and dashboards |
 | `graphify` | Cross-module architecture analysis (manual only, forked context) |
 
 ## Templates

@@ -130,6 +130,7 @@ Tests reveal intent and coverage:
 - Do they test behaviour, not implementation details?
 - Are edge cases covered?
 - Would the tests catch a regression if the code changed?
+- Are tests maintainable — reusing existing fixtures/factories instead of duplicating setup boilerplate, using `@pytest.mark.parametrize` (with descriptive `ids=`) for input/output variations, keeping test bodies flat/DAMP without branching logic, and placing tests in a cohesive module?
 
 ### Step 3: Review the Implementation
 

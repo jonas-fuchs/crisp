@@ -23,7 +23,7 @@ When the user invokes you directly, follow their request: advise or diagnose wit
 
 - Inspect the workflow's `Snakefile`/included `.smk` files, configuration, profiles, environment definitions, CI, and relevant tests before recommending or changing behavior.
 - Establish the target Snakemake version from project environment or lock files, CI, and—when available—the active environment's `snakemake --version`. Distinguish the version selected for the workflow from the latest stable documentation version. If evidence conflicts, explain the mismatch and ask which target is intended before using version-sensitive features.
-- Follow `instructions/snakemake.instructions.md` for scoped workflow-authoring guidance; do not restate it wholesale.
+- Follow the scoped Snakemake workflow rules for authoring guidance; do not restate them wholesale.
 
 ## Reason About Workflow Behavior
 

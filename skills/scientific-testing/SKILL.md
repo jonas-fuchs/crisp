@@ -47,7 +47,11 @@ Write the minimum code to make the test pass. Do not over-engineer.
 
 ### Step 3: REFACTOR — Clean Up
 
-With tests green, improve the code without changing behaviour. Run tests after every refactor step to confirm nothing broke.
+With tests green, improve both the implementation and the tests without changing behaviour:
+- Deduplicate repeated test setup into fixtures, factory fixtures, or helpers.
+- Collapse copy-pasted input/output variations into `@pytest.mark.parametrize` with descriptive `ids=`.
+- Remove dead helpers, unused imports, and redundant setup.
+- Run tests after every refactor step to confirm nothing broke.
 
 ---
 
@@ -131,9 +135,59 @@ def test_boundary_input_produces_error_sentinel(self) -> None:
 
 Group related scenarios under a test class. Use descriptive names that read like a specification.
 
-### Use Fixtures for Reusable Setup
+### Use Fixtures and Factories for Maintainable Setup (DRY Setup, DAMP Tests)
 
-Use fixtures for: temporary files, in-memory DBs, minimal project DB setup, and mock external calls.
+Apply standard software design principles to test suites, with one key distinction: keep **setup plumbing DRY**, and keep **test bodies DAMP** (Descriptive And Meaningful Phrases — linear, flat, and immediately readable on failure).
+
+1. **Inspect before writing:** Check existing `conftest.py` files and `tests/helpers/` before building new setup code. Reuse or extend existing factories rather than duplicating DB, file, or domain-object construction inline.
+2. **Prefer factory fixtures (`make_*`) for variable inputs:** Instead of copy-pasting setup blocks or writing monolithic rigid fixtures, return a factory with sensible defaults so each test specifies only what matters for its scenario:
+
+```python
+@pytest.fixture
+def make_sample_vcf(tmp_path: Path):
+    def _factory(records: list[str], name: str = 'sample.vcf') -> Path:
+        path = tmp_path / name
+        header = '##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
+        path.write_text(header + '\n'.join(records) + '\n', encoding='utf-8')
+        return path
+    return _factory
+```
+
+3. **Place and scope fixtures intentionally:**
+
+| Decision | Guidance |
+|---|---|
+| Placement | Keep single-file fixtures in the test module; promote to `conftest.py` or `tests/helpers/` once reused across files (Rule of Three). |
+| Scope | Default to `function` for full isolation; use `module`/`session` only for expensive, strictly read-only resources. |
+| Teardown | Use `yield` fixtures or `tmp_path` rather than manual `try`/`finally` cleanup in test bodies. |
+| `autouse=True` | Restrict to cross-cutting isolation/hygiene (env, RNG, temp dirs), never implicit test data. |
+
+### Parametrize Variations Instead of Copy-Pasting
+
+When multiple cases share the same arrangement and assertion shape, use `@pytest.mark.parametrize` with descriptive `ids=` rather than duplicating test functions:
+
+```python
+@pytest.mark.parametrize(
+    ('raw_input', 'expected_status'),
+    [
+        ('', 'error'),
+        ('   ', 'error'),
+        ('valid_id', 'ok'),
+    ],
+    ids=['empty', 'whitespace_only', 'valid'],
+)
+def test_record_status_by_input(raw_input: str, expected_status: str) -> None:
+    record = make_record(value=raw_input)
+    assert process_record(record).status == expected_status
+```
+
+Keep test bodies free of `if`/`else` branching and loops. If two cases need different assertions or workflows, split them into separate tests instead of adding conditionals to a parametrized body.
+
+### Keep Test Modules Cohesive
+
+- Split test files by module or responsibility rather than appending unrelated features to a single growing file.
+- Keep imports at module top-level (per the Python rules) and extract repeated helper functions instead of duplicating nested closures inside test methods.
+- Avoid deep `BaseTest` inheritance hierarchies or helper chains that hide assertions.
 
 ### One Concept Per Test
 
@@ -206,6 +260,10 @@ Preference order:
 | Mocking everything | Tests pass, production breaks | Prefer real or fake over mock |
 | Tests that always pass | Proves nothing | Verify the test fails before the fix |
 | Skipping tests to make suite pass | Hides regressions | Fix the test or remove the feature |
+| Copy-paste test bloat | Bloats suite and multiplies maintenance on small changes | Use `@pytest.mark.parametrize` with descriptive `ids=` |
+| Duplicated inline setup boilerplate | Repeated file/DB/object builders obscure intent and drift | Reuse or extract fixtures, factory fixtures, or helpers |
+| Over-DRY opaque test abstractions | Deep `BaseTest` classes or hidden assertions make failures hard to diagnose | Keep test bodies DAMP, linear, and explicit |
+| Branching logic inside tests | Conditional assertions hide which behaviour was actually verified | Keep tests flat; split divergent cases into separate tests |
 | Expected values from implementation | Circular validation | Use independent reference, analytical case, or trusted dataset |
 | Unjustified tolerances | Hides numerical errors | Explain tolerance from scale, conditioning, or error sources |
 
@@ -217,6 +275,9 @@ Preference order:
 - [ ] Every new behaviour has a corresponding test
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behaviour being verified
+- [ ] Setup reuses existing fixtures/factories where available (no copy-pasted boilerplate)
+- [ ] Input/output variations use parametrization with descriptive IDs instead of duplicated tests
+- [ ] Test bodies stay flat, readable (DAMP), and free of branching logic
 - [ ] No tests were skipped or disabled
 - [ ] Exception paths are explicit (no silent `except` blocks in touched code)
 - [ ] Deterministic outputs remain stable (report/export tests)
